@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blueprint Transformasi Digital - Bank Sumsel Babel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: BSB Modern Blue & Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page dashboard structure is used to transform the linear report into an engaging, non-linear experience. The flow is: 1) Hero section with a mission statement and interactive SWOT cards for a high-level overview. 2) An interactive competitive analysis section using a dynamic chart and detail panes to make comparisons tangible. 3) A visual, clickable diagram of the proposed Information Architecture to clearly present the core strategic recommendation. 4) An interactive timeline for the implementation roadmap, making the phased plan easy to digest. This structure prioritizes user exploration and understanding by turning static report data into interactive elements, which is more effective than simply replicating the report's chapters. -->
+    <!-- Visualization & Content Choices: 1) SWOT Analysis -> Inform -> Four HTML/CSS cards -> Immediate high-level summary, more engaging than a list. 2) Competitive Comparison -> Compare -> Interactive Chart.js bar chart linked to JS-driven detail cards -> Allows direct, dynamic comparison of BSB against peers on key digital features, superior to the static table in the report. 3) Proposed IA -> Organize -> Interactive HTML/CSS grid diagram -> Visually communicates the new user-centric structure; clicking reveals details, encouraging exploration. 4) Implementation Roadmap -> Change -> Clickable HTML/CSS timeline -> Breaks down the complex multi-phase plan into digestible, interactive steps. All choices avoid static data presentation in favor of interaction to improve comprehension and engagement. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .bg-bsb-blue { background-color: #005A9E; }
+        .text-bsb-blue { color: #005A9E; }
+        .border-bsb-blue { border-color: #005A9E; }
+        .bg-bsb-light-blue { background-color: #E6F0F8; }
+        .text-bsb-accent { color: #F7941D; }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #1a202c;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #005A9E;
+            font-weight: 600;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        [data-tab-content] {
+            display: none;
+        }
+        [data-tab-content].active {
+            display: block;
+        }
+        .tab.active {
+            border-color: #005A9E;
+            background-color: #E6F0F8;
+            font-weight: 600;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#home" class="font-bold text-xl text-bsb-blue">
+                BSB Digital <span class="text-bsb-accent">Blueprint</span>
+            </a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#analysis" class="nav-link text-gray-600">Analisis</a>
+                <a href="#strategy" class="nav-link text-gray-600">Strategi</a>
+                <a href="#roadmap" class="nav-link text-gray-600">Roadmap</a>
+            </div>
+            <a href="https://banksumselbabel.com" target="_blank" class="hidden md:inline-block bg-bsb-blue text-white px-5 py-2 rounded-full hover:bg-opacity-90 transition-colors">Kunjungi BSB</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="home" class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-3xl md:text-5xl font-bold text-gray-900 leading-tight">
+                    Merevitalisasi Pintu Gerbang Digital <span class="text-bsb-blue">Bank Sumsel Babel</span>
+                </h1>
+                <p class="mt-6 max-w-3xl mx-auto text-lg text-gray-600">
+                    Sebuah blueprint interaktif untuk mengubah website Bank Sumsel Babel dari brosur statis menjadi ekosistem digital yang dinamis, berpusat pada pengguna, dan siap menghadapi masa depan.
+                </p>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                    <div class="card p-6 border-t-4 border-green-500">
+                        <h3 class="font-bold text-lg text-green-600">Strengths (Kekuatan)</h3>
+                        <p class="mt-2 text-gray-600 text-sm">Informasi produk komprehensif, transparansi laporan keuangan, dan brand regional yang kuat menjadi fondasi utama.</p>
+                    </div>
+                    <div class="card p-6 border-t-4 border-red-500">
+                        <h3 class="font-bold text-lg text-red-600">Weaknesses (Kelemahan)</h3>
+                        <p class="mt-2 text-gray-600 text-sm">UX/UI usang, onboarding mobile yang friksional (wajib ke cabang), dan ketergantungan pada PDF menghambat pertumbuhan.</p>
+                    </div>
+                    <div class="card p-6 border-t-4 border-blue-500">
+                        <h3 class="font-bold text-lg text-blue-600">Opportunities (Peluang)</h3>
+                        <p class="mt-2 text-gray-600 text-sm">Peluang besar untuk selaras dengan visi digital, menarik demografi baru, dan meningkatkan efisiensi operasional.</p>
+                    </div>
+                    <div class="card p-6 border-t-4 border-yellow-500">
+                        <h3 class="font-bold text-lg text-yellow-600">Threats (Ancaman)</h3>
+                        <p class="mt-2 text-gray-600 text-sm">Kompetisi ketat dari 'super-apps' bank nasional dan ekspektasi pelanggan yang terus meningkat menjadi ancaman nyata.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analysis" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="section-title">Arena Kompetitif & Kesenjangan Strategis</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Analisis ini membandingkan kapabilitas digital Bank Sumsel Babel dengan para pemimpin pasar di Indonesia. Interaksi dengan grafik di bawah ini akan mengungkapkan kesenjangan kritis dan peluang di mana BSB dapat membedakan diri dan unggul.
+                    </p>
+                </div>
+                <div class="mt-12">
+                    <div class="card p-6 md:p-8">
+                        <h3 class="font-semibold text-xl text-center mb-4">Perbandingan Kematangan Fitur Digital</h3>
+                        <div class="chart-container">
+                            <canvas id="competitiveChart"></canvas>
+                        </div>
+                        <p class="text-center text-sm text-gray-500 mt-4">Klik pada nama bank di bawah untuk melihat detail strategis mereka.</p>
+                    </div>
+                </div>
+                <div id="competitor-details" class="mt-8"></div>
+            </div>
+        </section>
+
+        <section id="strategy" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                 <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="section-title">Blueprint Strategis: Arsitektur Berbasis Pengguna</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Inti dari transformasi ini adalah restrukturisasi total arsitektur informasi situs. Kami beralih dari pendekatan yang berfokus pada produk ke struktur yang berpusat pada audiens untuk menciptakan perjalanan pengguna yang intuitif. Klik setiap segmen di bawah untuk menjelajahi strategi yang diusulkan.
+                    </p>
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="card p-6 cursor-pointer" onclick="showStrategyDetail('personal')">
+                        <h3 class="font-bold text-xl text-bsb-blue">Personal</h3>
+                        <p class="mt-2 text-gray-600">Melayani nasabah individu dengan navigasi berbasis tujuan hidup, bukan sekadar daftar produk.</p>
+                    </div>
+                    <div class="card p-6 cursor-pointer" onclick="showStrategyDetail('business')">
+                        <h3 class="font-bold text-xl text-bsb-blue">Bisnis (UMKM & Korporat)</h3>
+                        <p class="mt-2 text-gray-600">Portal terpadu dengan sumber daya khusus untuk UMKM dan solusi komprehensif untuk korporat.</p>
+                    </div>
+                     <div class="card p-6 cursor-pointer" onclick="showStrategyDetail('syariah')">
+                        <h3 class="font-bold text-xl text-bsb-blue">Syariah</h3>
+                        <p class="mt-2 text-gray-600">Portal khusus untuk semua produk dan layanan berbasis syariah, memastikan kejelasan dan aksesibilitas.</p>
+                    </div>
+                    <div class="card p-6 cursor-pointer lg:col-span-3" onclick="showStrategyDetail('digital')">
+                        <h3 class="font-bold text-xl text-bsb-blue">Layanan Digital & Hub Investor</h3>
+                        <p class="mt-2 text-gray-600">Pusat terpadu untuk mendorong adopsi digital (termasuk onboarding mobile tanpa friksi) dan portal Hubungan Investor kelas dunia untuk meningkatkan kepercayaan.</p>
+                    </div>
+                </div>
+
+                <div id="strategy-detail-container" class="mt-8 card p-8 hidden">
+                </div>
+
+            </div>
+        </section>
+
+        <section id="roadmap" class="py-20 bg-gray-50">
+            <div class="container mx-auto px-6">
+                <div class="text-center max-w-3xl mx-auto">
+                    <h2 class="section-title">Roadmap Implementasi Bertahap</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Implementasi akan dilakukan dalam tiga fase yang terukur. Pendekatan ini memastikan pengiriman nilai yang berkelanjutan, memprioritaskan perbaikan mendasar terlebih dahulu, diikuti oleh fitur kompetitif dan inovatif. Pilih fase untuk melihat detailnya.
+                    </p>
+                </div>
+
+                <div class="mt-12">
+                    <div class="flex flex-col md:flex-row justify-center border border-gray-200 rounded-lg overflow-hidden">
+                        <button data-tab-target="#phase1" class="tab active flex-1 p-4 text-center text-gray-700 border-b-2 md:border-b-0 md:border-r-2 border-transparent transition-colors">
+                            Fase 1: Fondasi (0-6 Bulan)
+                        </button>
+                        <button data-tab-target="#phase2" class="tab flex-1 p-4 text-center text-gray-700 border-b-2 md:border-b-0 md:border-r-2 border-transparent transition-colors">
+                            Fase 2: Kompetitif (6-12 Bulan)
+                        </button>
+                        <button data-tab-target="#phase3" class="tab flex-1 p-4 text-center text-gray-700 border-transparent transition-colors">
+                            Fase 3: Inovatif (12-24 Bulan)
+                        </button>
+                    </div>
+
+                    <div class="mt-6">
+                        <div id="phase1" data-tab-content class="active card p-8 fade-in">
+                            <h3 class="font-bold text-2xl text-bsb-blue">Fokus: Menutup Kesenjangan Kritis</h3>
+                            <p class="mt-2 text-gray-600">Fase ini membangun dasar yang kokoh, mengatasi kelemahan paling mendesak untuk mencapai standar industri modern.</p>
+                            <ul class="mt-6 space-y-4 list-disc list-inside">
+                                <li><span class="font-semibold">Onboarding Digital BSB Mobile:</span> Menghilangkan kewajiban ke cabang untuk aktivasi. Ini adalah prioritas utama untuk mengurangi friksi pelanggan.</li>
+                                <li><span class="font-semibold">Desain Mobile-First & Arsitektur Baru:</span> Memastikan pengalaman yang mulus di semua perangkat dengan navigasi berpusat pada pengguna.</li>
+                                <li><span class="font-semibold">Halaman Produk & Laporan Interaktif:</span> Mengganti semua PDF penting dengan konten web-native untuk UX dan SEO yang lebih baik.</li>
+                                <li><span class="font-semibold">Kalkulator Pinjaman & Tabungan:</span> Memberikan alat yang transparan dan bermanfaat bagi calon nasabah.</li>
+                                <li><span class="font-semibold">Kepatuhan Aksesibilitas (WCAG 2.1):</span> Memastikan platform dapat digunakan oleh seluruh lapisan masyarakat.</li>
+                            </ul>
+                        </div>
+                        <div id="phase2" data-tab-content class="card p-8 fade-in">
+                            <h3 class="font-bold text-2xl text-bsb-blue">Fokus: Mencapai Keunggulan Kompetitif</h3>
+                            <p class="mt-2 text-gray-600">Setelah fondasi kuat, fase ini memperkenalkan fitur yang akan membuat BSB bersaing secara efektif dengan para pemimpin pasar.</p>
+                            <ul class="mt-6 space-y-4 list-disc list-inside">
+                                <li><span class="font-semibold">Formulir Aplikasi Pinjaman Digital Penuh:</span> Menyederhanakan proses aplikasi untuk menyamai kompetitor.</li>
+                                <li><span class="font-semibold">Portal UMKM yang Ditingkatkan:</span> Menawarkan lebih dari sekadar produk pinjaman, termasuk sumber daya bisnis, panduan, dan alat perencanaan.</li>
+                                <li><span class="font-semibold">Portal Hubungan Investor Kelas Dunia:</span> Membangun kepercayaan investor dengan data interaktif, kalender, dan transparansi yang ditingkatkan.</li>
+                                <li><span class="font-semibold">Pusat Konten "Kesejahteraan Finansial":</span> Memposisikan BSB sebagai mitra finansial yang peduli melalui konten edukatif.</li>
+                                <li><span class="font-semibold">Pusat Keamanan Proaktif:</span> Seperti kampanye #AwasModus, untuk mendidik nasabah dan membangun kepercayaan.</li>
+                             </ul>
+                        </div>
+                        <div id="phase3" data-tab-content class="card p-8 fade-in">
+                            <h3 class="font-bold text-2xl text-bsb-blue">Fokus: Memimpin dengan Inovasi</h3>
+                            <p class="mt-2 text-gray-600">Fase terakhir memperkenalkan teknologi canggih untuk membedakan BSB dan memberikan pengalaman nasabah yang superior.</p>
+                            <ul class="mt-6 space-y-4 list-disc list-inside">
+                                <li><span class="font-semibold">Chatbot Berbasis AI untuk Dukungan 24/7:</span> Meningkatkan efisiensi layanan pelanggan dan memberikan bantuan instan.</li>
+                                <li><span class="font-semibold">Rekomendasi Produk Terpersonalisasi:</span> Menggunakan data untuk menawarkan produk yang relevan di halaman utama, meningkatkan cross-selling.</li>
+                                <li><span class="font-semibold">Integrasi Alat Kesejahteraan Finansial Dasar:</span> Menyediakan alat nyata seperti pelacak anggaran untuk memberdayakan pengguna.</li>
+                                <li><span class="font-semibold">Kemampuan Pencarian Suara (Voice Search):</span> Meningkatkan aksesibilitas dan kenyamanan untuk menemukan informasi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <p>&copy; 2025 | Blueprint Transformasi Digital Bank Sumsel Babel.</p>
+            <p class="text-sm text-gray-400 mt-2">Aplikasi interaktif ini dibuat berdasarkan laporan "Strategic Blueprint for the Digital Revitalization of Bank Sumsel Babel".</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const competitorData = {
+                bsb: {
+                    name: "Bank Sumsel Babel",
+                    details: "<h3 class='font-bold text-xl text-bsb-blue'>Bank Sumsel Babel (Posisi Saat Ini)</h3><p class='mt-2 text-gray-600'>Platform saat ini informatif tetapi memiliki navigasi yang berpusat pada produk, UI yang usang, dan titik friksi kritis pada aktivasi mobile banking yang memerlukan kunjungan ke cabang. Ekosistem digitalnya terfragmentasi.</p><ul class='mt-4 space-y-2 list-disc list-inside'><li><strong>Kelemahan Kunci:</strong> Wajib ke cabang untuk aktivasi mobile.</li><li><strong>Peluang Kunci:</strong> Menciptakan hub UMKM yang berfokus lokal.</li></ul>"
+                },
+                bca: {
+                    name: "BCA",
+                    details: "<h3 class='font-bold text-xl text-gray-800'>Bank Central Asia (BCA)</h3><p class='mt-2 text-gray-600'>BCA menekankan fungsionalitas yang mendalam dan keamanan. Situs web korporatnya berfungsi sebagai pusat informasi, sementara portal KlikBCA menangani transaksi. Sangat kuat dalam edukasi keamanan dengan kampanye #AwasModus.</p><ul class='mt-4 space-y-2 list-disc list-inside'><li><strong>Kekuatan Kunci:</strong> Keamanan yang menonjol, proses digital penuh.</li><li><strong>Strategi:</strong> Keandalan dan kepercayaan.</li></ul>"
+                },
+                mandiri: {
+                    name: "Bank Mandiri",
+                    details: "<h3 class='font-bold text-xl text-gray-800'>Bank Mandiri</h3><p class='mt-2 text-gray-600'>Memposisikan diri sebagai inovator dengan 'super-app' Livin' by Mandiri, yang mengintegrasikan perbankan, gaya hidup (Sukha), dan investasi (Growin'). Situs web mereka mendukung strategi mobile-first ini dengan segmentasi audiens yang jelas.</p><ul class='mt-4 space-y-2 list-disc list-inside'><li><strong>Kekuatan Kunci:</strong> Ekosistem 'super-app' yang terintegrasi.</li><li><strong>Strategi:</strong> Integrasi gaya hidup dan perbankan.</li></ul>"
+                },
+                bni: {
+                    name: "BNI",
+                    details: "<h3 class='font-bold text-xl text-gray-800'>Bank Negara Indonesia (BNI)</h3><p class='mt-2 text-gray-600'>BNI menonjol dengan portal Xpora, sebuah inisiatif digital yang luar biasa untuk memberdayakan UMKM agar bisa go-global. Ini melampaui pembiayaan dengan menawarkan alat, sumber daya, dan wawasan pasar.</p><ul class='mt-4 space-y-2 list-disc list-inside'><li><strong>Kekuatan Kunci:</strong> Portal UMKM 'Xpora' yang bernilai tambah.</li><li><strong>Strategi:</strong> Pemberdayaan segmen bisnis.</li></ul>"
+                },
+                bri: {
+                    name: "BRI",
+                    details: "<h3 class='font-bold text-xl text-gray-800'>Bank Rakyat Indonesia (BRI)</h3><p class='mt-2 text-gray-600'>BRI fokus pada personalisasi dan inklusi keuangan. Aplikasi BRImo memiliki basis pengguna terbesar di Indonesia, didukung oleh jaringan AgenBRILink yang luas. Situs webnya menawarkan dasbor yang dapat disesuaikan.</p><ul class='mt-4 space-y-2 list-disc list-inside'><li><strong>Kekuatan Kunci:</strong> Jangkauan massal dan inklusi keuangan melalui BRImo.</li><li><strong>Strategi:</strong> Personalisasi dan jangkauan luas.</li></ul>"
+                }
+            };
+
+            const strategyData = {
+                personal: {
+                    title: "Segmen Personal: Berbasis Tujuan Hidup",
+                    content: "Daripada menyajikan daftar produk, navigasi akan diatur berdasarkan kebutuhan dan tujuan hidup nasabah. Ini membuat pengalaman lebih relevan dan mudah dipahami.<br><ul class='mt-4 space-y-2 list-disc list-inside'><li><b>Simpan & Bertransaksi:</b> Mencakup berbagai jenis tabungan, kartu debit, dan BSB Cash.</li><li><b>Pinjaman:</b> Untuk pinjaman pribadi, KPR, dan kredit kendaraan.</li><li><b>Investasi & Proteksi:</b> Untuk produk investasi dan asuransi (bancassurance).</li><li><b>Rencanakan Masa Depan:</b> Menampilkan alat perencanaan keuangan dan konten edukatif.</li></ul>"
+                },
+                business: {
+                    title: "Segmen Bisnis: Hub Terpadu untuk UMKM & Korporat",
+                    content: "Sebuah portal terpadu akan melayani semua klien bisnis, dengan sub-bagian yang disesuaikan untuk memberikan pengalaman yang relevan.<br><ul class='mt-4 space-y-2 list-disc list-inside'><li><b>Hub UMKM:</b> Terinspirasi oleh BNI Xpora, ini akan menawarkan sumber daya praktis seperti template rencana bisnis, panduan regulasi lokal, dan alat perencanaan keuangan selain produk pinjaman.</li><li><b>Perbankan Korporat:</b> Akses yang jelas ke layanan seperti manajemen kas, trade finance, dan solusi treasury untuk klien bisnis yang lebih besar.</li></ul>"
+                },
+                syariah: {
+                    title: "Segmen Syariah: Portal Khusus",
+                    content: "Mengingat pentingnya perbankan syariah bagi BSB, segmen ini akan menjadi portal khusus untuk semua produk dan layanan yang sesuai dengan prinsip syariah. Strukturnya akan mencerminkan segmen Personal dan Bisnis, menawarkan solusi syariah untuk kebutuhan individu dan korporat dengan cara yang jelas dan mudah diakses."
+                },
+                digital: {
+                    title: "Layanan Digital & Hub Investor: Mendorong Adopsi & Kepercayaan",
+                    content: "Dua area kritis ini akan ditingkatkan secara signifikan untuk menjadi yang terbaik di kelasnya.<br><ul class='mt-4 space-y-2 list-disc list-inside'><li><b>Hub Layanan Digital:</b> Menjadi pusat untuk mendorong adopsi semua platform digital BSB. Ini akan menyediakan panduan langkah-demi-langkah, tutorial video, dan yang terpenting, menyoroti proses aktivasi mobile banking yang baru dan sepenuhnya digital.</li><li><b>Hubungan Investor:</b> Bertransformasi dari sekadar daftar unduhan PDF menjadi portal interaktif. Ini akan menampilkan grafik dinamis, data keuangan, kalender acara, dan laporan web-native untuk membangun kepercayaan dan transparansi dengan komunitas keuangan.</li></ul>"
+                }
+            };
+
+            const ctx = document.getElementById('competitiveChart').getContext('2d');
+            const competitiveChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Onboarding Digital', 'Portal UMKM', 'Hubungan Investor', 'Ekosistem Digital'],
+                    datasets: [
+                        { label: 'Bank Sumsel Babel', data: [1, 2, 2, 2], backgroundColor: '#F7941D', borderWidth: 1 },
+                        { label: 'BCA', data: [4, 3, 3, 4], backgroundColor: '#003366', borderWidth: 1 },
+                        { label: 'Bank Mandiri', data: [5, 4, 4, 5], backgroundColor: '#6699CC', borderWidth: 1 },
+                        { label: 'BNI', data: [5, 5, 4, 4], backgroundColor: '#FF6600', borderWidth: 1 },
+                        { label: 'BRI', data: [5, 4, 5, 5], backgroundColor: '#0099CC', borderWidth: 1 }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Tingkat Kematangan (1=Dasar, 5=Unggul)' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.x !== null) {
+                                        label += context.parsed.x;
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'bottom',
+                             onClick: (e, legendItem, legend) => {
+                                const bankKey = legendItem.text.toLowerCase().replace(/ /g, '').replace('banksumselbabel', 'bsb').replace('bankmandiri', 'mandiri');
+                                showCompetitorDetail(bankKey);
+                                legend.chart.update();
+                            }
+                        }
+                    }
+                }
+            });
+
+            const detailsContainer = document.getElementById('competitor-details');
+            window.showCompetitorDetail = (key) => {
+                const data = competitorData[key];
+                if (data) {
+                    detailsContainer.innerHTML = `<div class="card p-8 fade-in">${data.details}</div>`;
+                }
+            };
+
+            showCompetitorDetail('bsb'); 
+            
+            const strategyDetailContainer = document.getElementById('strategy-detail-container');
+            window.showStrategyDetail = (key) => {
+                const data = strategyData[key];
+                if (data) {
+                    strategyDetailContainer.innerHTML = `<h3 class="font-bold text-2xl text-bsb-blue fade-in">${data.title}</h3><p class="mt-4 text-gray-700 fade-in">${data.content}</p>`;
+                    strategyDetailContainer.style.display = 'block';
+                    strategyDetailContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            };
+
+            const tabs = document.querySelectorAll('[data-tab-target]');
+            const tabContents = document.querySelectorAll('[data-tab-content]');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = document.querySelector(tab.dataset.tabTarget);
+                    
+                    tabContents.forEach(tabContent => {
+                        tabContent.classList.remove('active');
+                    })
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                    })
+
+                    tab.classList.add('active');
+                    target.classList.add('active');
+                })
+            })
+            
+            const navLinks = document.querySelectorAll('header .nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.4
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        const navLink = document.querySelector(`header a[href="#${entry.target.id}"]`);
+                        navLinks.forEach(link => link.classList.remove('active'));
+                        if(navLink) {
+                            navLink.classList.add('active');
+                        }
+                    }
+                })
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>

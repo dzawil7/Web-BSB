@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BSB ARC - Digital Archiving System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #a8a8a8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #888; }
+        .main-header { background-color: #ffffff; border-bottom: 1px solid #e5e7eb; }
+        .sidebar { background-color: #0d47a1; }
+        .sidebar-link { color: #e0e0e0; transition: all 0.2s ease-in-out; }
+        .sidebar-link:hover, .sidebar-link.active { background-color: #1976d2; color: #ffffff; transform: translateX(4px); }
+        .btn-primary { background-color: #1976d2; color: #ffffff; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: #1565c0; }
+        .btn-secondary { background-color: #6c757d; color: #ffffff; transition: background-color 0.2s; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .btn-success { background-color: #28a745; color: #ffffff; }
+        .btn-danger { background-color: #dc3545; color: #ffffff; }
+        .modal-backdrop { background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Auth Container -->
+    <div id="authContainer" class="flex items-center justify-center h-screen">
+        <!-- Login Page -->
+        <div id="loginPage" class="w-full max-w-md">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">BSB ARC</h1>
+                <p class="text-center text-gray-500 mb-8">Selamat datang kembali. Silakan masuk.</p>
+                <div id="loginMessage" class="hidden text-center p-3 rounded-md mb-4"></div>
+                <form id="loginForm" class="space-y-6">
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="username" name="username" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" required value="admin">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="password" name="password" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500" required value="admin">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full btn-primary font-semibold py-2 px-4 rounded-md">Masuk</button>
+                    </div>
+                </form>
+                <p class="text-sm text-center text-gray-500 mt-6">
+                    Belum punya akun? <a href="#" id="showRegister" class="font-medium text-blue-600 hover:text-blue-500">Daftar di sini</a>
+                </p>
+                <p class="text-xs text-center text-gray-400 mt-4">Hint: Coba 'admin'/'admin' atau 'user'/'user'.</p>
+            </div>
+        </div>
+
+        <!-- Register Page -->
+        <div id="registerPage" class="w-full max-w-md hidden">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">Buat Akun Baru</h1>
+                <p class="text-center text-gray-500 mb-8">Akun Anda memerlukan persetujuan admin.</p>
+                <form id="registerForm" class="space-y-6">
+                    <div>
+                        <label for="regFullName" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                        <input type="text" id="regFullName" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3" required>
+                    </div>
+                    <div>
+                        <label for="regUsername" class="block text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="regUsername" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3" required>
+                    </div>
+                    <div>
+                        <label for="regPassword" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="regPassword" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3" required>
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full btn-primary font-semibold py-2 px-4 rounded-md">Daftar</button>
+                    </div>
+                </form>
+                <p class="text-sm text-center text-gray-500 mt-6">
+                    Sudah punya akun? <a href="#" id="showLogin" class="font-medium text-blue-600 hover:text-blue-500">Masuk di sini</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="flex h-screen hidden">
+        <aside class="sidebar w-64 flex-shrink-0 flex flex-col text-white">
+            <div class="h-16 flex items-center justify-center text-2xl font-bold border-b border-blue-800">BSB ARC</div>
+            <nav id="sidebarNav" class="flex-1 px-4 py-6 space-y-2">
+                <a href="#dashboard" class="sidebar-link flex items-center p-3 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Dashboard</a>
+                <a href="#archives" class="sidebar-link flex items-center p-3 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>Archives</a>
+                <a href="#" id="uploadBtn" class="sidebar-link flex items-center p-3 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>Upload Document</a>
+                <a href="#userManagement" id="userManagementLink" class="sidebar-link flex items-center p-3 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>Manajemen User</a>
+                <a href="#settings" class="sidebar-link flex items-center p-3 rounded-lg"><svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>Pengaturan Akun</a>
+            </nav>
+            <div class="p-4 border-t border-blue-800">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center"><img id="userAvatar" src="" alt="User Avatar" class="rounded-full w-10 h-10"><div class="ml-3"><p id="userName" class="font-semibold text-sm"></p><p id="userRole" class="text-xs text-blue-200"></p></div></div>
+                    <button id="logoutBtn" title="Logout" class="p-2 rounded-full hover:bg-blue-700"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg></button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            <header class="main-header h-16 flex-shrink-0 flex items-center justify-between px-6">
+                <div class="relative w-full max-w-md"><svg class="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg><input type="text" id="searchInput" placeholder="Search archives by keyword..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                <div><button class="p-2 rounded-full hover:bg-gray-100"><svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg></button></div>
+            </header>
+
+            <div class="p-6 flex-1">
+                <div id="dashboard" class="page-content">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-6">Dashboard</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-5 rounded-lg shadow"><h3 class="text-sm font-medium text-gray-500">Total Documents</h3><p id="totalDocs" class="text-3xl font-bold text-gray-800 mt-1">0</p></div>
+                        <div class="bg-white p-5 rounded-lg shadow"><h3 class="text-sm font-medium text-gray-500">Storage Used</h3><p id="storageUsed" class="text-3xl font-bold text-gray-800 mt-1">0 GB</p></div>
+                        <div class="bg-white p-5 rounded-lg shadow"><h3 class="text-sm font-medium text-gray-500">Documents Added Today</h3><p id="docsToday" class="text-3xl font-bold text-gray-800 mt-1">0</p></div>
+                        <div class="bg-white p-5 rounded-lg shadow"><h3 class="text-sm font-medium text-gray-500">Pending Approvals</h3><p id="pendingApprovals" class="text-3xl font-bold text-gray-800 mt-1">0</p></div>
+                    </div>
+                </div>
+                <div id="archives" class="page-content hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h1 class="text-2xl font-bold text-gray-800">Archived Documents</h1>
+                        <div class="flex items-center space-x-4">
+                            <div>
+                                <label for="sortKeySelect" class="text-sm font-medium text-gray-700">Urutkan berdasarkan:</label>
+                                <select id="sortKeySelect" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="date">Tanggal Unggah</option>
+                                    <option value="name">Nama Dokumen</option>
+                                    <option value="size">Ukuran File</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sortOrderSelect" class="text-sm font-medium text-gray-700">Urutan:</label>
+                                <select id="sortOrderSelect" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <!-- Options will be populated by JS -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-left text-gray-500"><thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr><th scope="col" class="px-6 py-3">Document Name</th><th scope="col" class="px-6 py-3">Category</th><th scope="col" class="px-6 py-3">Upload Date</th><th scope="col" class="px-6 py-3">Size</th><th scope="col" class="px-6 py-3 text-center">Actions</th></tr></thead><tbody id="archiveTableBody"></tbody></table></div></div>
+                </div>
+                <div id="userManagement" class="page-content hidden">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-6">Manajemen User</h1>
+                    <div class="bg-white rounded-lg shadow overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-left text-gray-500"><thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr><th scope="col" class="px-6 py-3">Nama Lengkap</th><th scope="col" class="px-6 py-3">Username</th><th scope="col" class="px-6 py-3">Role</th><th scope="col" class="px-6 py-3">Status</th><th scope="col" class="px-6 py-3 text-center">Aksi</th></tr></thead><tbody id="userManagementTableBody"></tbody></table></div></div>
+                </div>
+                <div id="settings" class="page-content hidden">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-6">Pengaturan Akun</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h2 class="text-lg font-bold text-gray-800 mb-4">Profil Saya</h2>
+                            <form id="profileSettingsForm" class="space-y-4">
+                                <div><label for="settingsFullName" class="block text-sm font-medium text-gray-700">Nama Lengkap</label><input type="text" id="settingsFullName" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm"></div>
+                                <div><label for="settingsUsername" class="block text-sm font-medium text-gray-700">Username</label><input type="text" id="settingsUsername" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" disabled></div>
+                                <div class="text-right"><button type="submit" class="btn-primary px-4 py-2 rounded-md text-sm font-medium">Simpan Perubahan</button></div>
+                            </form>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow">
+                            <h2 class="text-lg font-bold text-gray-800 mb-4">Ubah Password</h2>
+                            <form id="passwordSettingsForm" class="space-y-4">
+                                <div><label for="currentPassword" class="block text-sm font-medium text-gray-700">Password Saat Ini</label><input type="password" id="currentPassword" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm"></div>
+                                <div><label for="newPassword" class="block text-sm font-medium text-gray-700">Password Baru</label><input type="password" id="newPassword" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm"></div>
+                                <div class="text-right"><button type="submit" class="btn-primary px-4 py-2 rounded-md text-sm font-medium">Ubah Password</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="uploadModal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-lg m-4"><div class="p-6 border-b"><h2 class="text-xl font-bold text-gray-800">Upload New Document</h2></div><form id="uploadForm" class="p-6 space-y-4"><div><label for="docTitle" class="block text-sm font-medium text-gray-700">Document Title</label><input type="text" id="docTitle" name="docTitle" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3" required></div><div><label for="docCategory" class="block text-sm font-medium text-gray-700">Category</label><select id="docCategory" name="docCategory" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3" required><option>Laporan Keuangan</option><option>Surat Keputusan Direksi</option><option>Dokumen Kredit</option><option>Regulasi Internal</option><option>Lainnya</option></select></div><div><label for="docFile" class="block text-sm font-medium text-gray-700">File</label><input type="file" id="docFile" name="docFile" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" required></div><div><label for="docDescription" class="block text-sm font-medium text-gray-700">Description</label><textarea id="docDescription" name="docDescription" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3"></textarea></div></form><div class="px-6 py-4 bg-gray-50 flex justify-end space-x-3"><button type="button" class="cancel-modal-btn px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button><button id="submitUpload" type="button" class="btn-primary px-4 py-2 rounded-md text-sm font-medium">Upload Document</button></div></div></div>
+    <div id="viewDocModal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-2xl m-4"><div class="p-6 border-b flex justify-between items-center"><h2 class="text-xl font-bold text-gray-800">Detail Dokumen</h2><button class="cancel-modal-btn p-2">&times;</button></div><div id="viewDocContent" class="p-6"></div><div class="px-6 py-4 bg-gray-50 flex justify-end"><button type="button" class="cancel-modal-btn btn-secondary px-4 py-2 rounded-md text-sm font-medium">Tutup</button></div></div></div>
+    <div id="deleteConfirmModal" class="fixed inset-0 z-50 items-center justify-center hidden modal-backdrop"><div class="bg-white rounded-lg shadow-xl w-full max-w-md m-4"><div class="p-6 text-center"><svg class="mx-auto mb-4 w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg><h3 class="mb-5 text-lg font-normal text-gray-500">Anda yakin ingin menghapus dokumen ini?</h3><button id="confirmDeleteBtn" type="button" class="btn-danger text-white font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center mr-2">Ya, saya yakin</button><button type="button" class="cancel-modal-btn bg-white hover:bg-gray-100 text-gray-500 font-medium rounded-lg text-sm border border-gray-200 px-5 py-2.5">Tidak, batalkan</button></div></div></div>
+    
+    <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-5 rounded-lg shadow-lg opacity-0 translate-y-10 transition-all duration-300"><p>This is a toast message!</p></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- MOCK DATA & STATE ---
+    let mockDocuments = [
+        { id: 1, name: 'Laporan Keuangan Q1 2025.pdf', category: 'Laporan Keuangan', date: '2025-04-15', size: 2.5, path: 'secure/path/to/file1.pdf', description: 'Laporan keuangan triwulan pertama tahun 2025.' },
+        { id: 2, name: 'SK Direksi No. 101/A/2025.pdf', category: 'Surat Keputusan Direksi', date: '2025-03-20', size: 0.8, path: 'secure/path/to/file2.pdf', description: 'Surat keputusan mengenai kebijakan kerja dari rumah.' },
+        { id: 3, name: 'Analisis Kredit PT Maju Jaya.docx', category: 'Dokumen Kredit', date: '2025-07-21', size: 1.2, path: 'secure/path/to/file3.docx', description: 'Hasil analisis kelayakan kredit untuk PT Maju Jaya.' },
+    ];
+    let nextDocId = 4;
+    let currentUser = null; 
+    let mockUsers = {
+        admin: { password: 'admin', name: 'Admin BSB', role: 'Administrator', avatar: 'A', status: 'active' },
+        user: { password: 'user', name: 'User BSB', role: 'User', avatar: 'U', status: 'active' },
+        pendinguser: { password: 'password', name: 'Pending User', role: 'User', avatar: 'P', status: 'pending' }
+    };
+
+    // --- ELEMENTS ---
+    const authContainer = document.getElementById('authContainer');
+    const loginPage = document.getElementById('loginPage');
+    const registerPage = document.getElementById('registerPage');
+    const appContainer = document.getElementById('app-container');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const loginMessage = document.getElementById('loginMessage');
+    const showRegister = document.getElementById('showRegister');
+    const showLogin = document.getElementById('showLogin');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const sidebarNav = document.getElementById('sidebarNav');
+    const pageContents = document.querySelectorAll('.page-content');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const userManagementLink = document.getElementById('userManagementLink');
+    const userManagementTableBody = document.getElementById('userManagementTableBody');
+    const archiveTableBody = document.getElementById('archiveTableBody');
+    const toast = document.getElementById('toast');
+    const profileSettingsForm = document.getElementById('profileSettingsForm');
+    const passwordSettingsForm = document.getElementById('passwordSettingsForm');
+    const uploadModal = document.getElementById('uploadModal');
+    const viewDocModal = document.getElementById('viewDocModal');
+    const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+    const submitUploadBtn = document.getElementById('submitUpload');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const searchInput = document.getElementById('searchInput');
+    const sortKeySelect = document.getElementById('sortKeySelect');
+    const sortOrderSelect = document.getElementById('sortOrderSelect');
+
+    // --- AUTH & PAGE TOGGLING ---
+    showRegister.addEventListener('click', (e) => { e.preventDefault(); loginPage.classList.add('hidden'); registerPage.classList.remove('hidden'); });
+    showLogin.addEventListener('click', (e) => { e.preventDefault(); registerPage.classList.add('hidden'); loginPage.classList.remove('hidden'); });
+
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const user = mockUsers[username];
+
+        loginMessage.classList.add('hidden');
+        if (user && user.password === password) {
+            if (user.status === 'pending') {
+                showLoginMessage('Akun Anda sedang menunggu persetujuan admin.', 'bg-yellow-100', 'text-yellow-700');
+            } else if (user.status === 'active') {
+                currentUser = { username, ...user };
+                showApp();
+            }
+        } else {
+            showLoginMessage('Username atau password salah.', 'bg-red-100', 'text-red-700');
+        }
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fullName = document.getElementById('regFullName').value;
+        const username = document.getElementById('regUsername').value;
+        const password = document.getElementById('regPassword').value;
+
+        if (mockUsers[username]) {
+            showToast('Username sudah digunakan.', false);
+            return;
+        }
+        mockUsers[username] = { password, name: fullName, role: 'User', avatar: fullName.charAt(0).toUpperCase(), status: 'pending' };
+        registerForm.reset();
+        registerPage.classList.add('hidden');
+        loginPage.classList.remove('hidden');
+        showLoginMessage('Registrasi berhasil! Mohon tunggu persetujuan admin untuk login.', 'bg-green-100', 'text-green-700');
+    });
+
+    logoutBtn.addEventListener('click', () => {
+        currentUser = null;
+        authContainer.classList.remove('hidden');
+        authContainer.classList.add('flex');
+        appContainer.classList.add('hidden');
+        loginForm.reset();
+        document.getElementById('username').value = 'admin';
+        document.getElementById('password').value = 'admin';
+    });
+    
+    const showApp = () => {
+        authContainer.classList.add('hidden');
+        authContainer.classList.remove('flex');
+        appContainer.classList.remove('hidden');
+        appContainer.classList.add('flex');
+        
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userRole').textContent = currentUser.role;
+        document.getElementById('userAvatar').src = `https://placehold.co/40x40/E0E0E0/000000?text=${currentUser.avatar}`;
+
+        const isAdmin = currentUser.role === 'Administrator';
+        uploadBtn.style.display = isAdmin ? 'flex' : 'none';
+        userManagementLink.style.display = isAdmin ? 'flex' : 'none';
+        
+        initApp();
+    };
+    
+    const showLoginMessage = (message, bgColor, textColor) => {
+        loginMessage.textContent = message;
+        loginMessage.className = `p-3 rounded-md mb-4 text-center ${bgColor} ${textColor}`;
+        loginMessage.classList.remove('hidden');
+    };
+
+    // --- UI LOGIC & MODALS ---
+    document.querySelectorAll('.cancel-modal-btn').forEach(btn => {
+        btn.addEventListener('click', () => btn.closest('.modal-backdrop').classList.add('hidden'));
+    });
+
+    sidebarNav.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (!link) return;
+        
+        if (link.id === 'uploadBtn') {
+            e.preventDefault();
+            uploadModal.classList.remove('hidden');
+            document.getElementById('uploadForm').reset();
+            return;
+        }
+
+        e.preventDefault();
+        document.querySelectorAll('#sidebarNav a').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+
+        const targetId = link.getAttribute('href').substring(1);
+        pageContents.forEach(page => page.classList.toggle('hidden', page.id !== targetId));
+
+        if (targetId === 'userManagement') renderUserManagementTable();
+        if (targetId === 'settings') populateSettingsForms();
+    });
+
+    const showToast = (message, isSuccess = true) => {
+        toast.textContent = message;
+        toast.className = `fixed top-5 right-5 text-white py-2 px-5 rounded-lg shadow-lg transition-all duration-300 ${isSuccess ? 'bg-green-600' : 'bg-red-600'}`;
+        toast.classList.remove('opacity-0', 'translate-y-10');
+        setTimeout(() => toast.classList.add('opacity-0', 'translate-y-10'), 3000);
+    };
+
+    // --- DATA PROCESSING & RENDERING ---
+    const displayArchives = () => {
+        const searchTerm = searchInput.value.toLowerCase();
+        const sortKey = sortKeySelect.value;
+        const sortOrder = sortOrderSelect.value;
+
+        // 1. Filter
+        let processedDocs = mockDocuments.filter(doc =>
+            doc.name.toLowerCase().includes(searchTerm) ||
+            doc.category.toLowerCase().includes(searchTerm) ||
+            doc.description.toLowerCase().includes(searchTerm)
+        );
+
+        // 2. Sort
+        processedDocs.sort((a, b) => {
+            let valA, valB;
+            switch (sortKey) {
+                case 'name':
+                    valA = a.name.toLowerCase();
+                    valB = b.name.toLowerCase();
+                    break;
+                case 'date':
+                    valA = new Date(a.date);
+                    valB = new Date(b.date);
+                    break;
+                case 'size':
+                    valA = a.size;
+                    valB = b.size;
+                    break;
+                default:
+                    return 0;
+            }
+
+            if (valA < valB) return sortOrder === 'asc' ? -1 : 1;
+            if (valA > valB) return sortOrder === 'asc' ? 1 : -1;
+            return 0;
+        });
+
+        renderTable(processedDocs);
+    };
+
+    const renderTable = (documents) => {
+        archiveTableBody.innerHTML = '';
+        if (documents.length === 0) {
+            archiveTableBody.innerHTML = '<tr><td colspan="5" class="text-center p-8 text-gray-500">No documents found.</td></tr>';
+            return;
+        }
+        documents.forEach(doc => {
+            const isAdmin = currentUser.role === 'Administrator';
+            const row = `
+                <tr class="bg-white border-b hover:bg-gray-50" data-id="${doc.id}">
+                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${doc.name}</td>
+                    <td class="px-6 py-4">${doc.category}</td>
+                    <td class="px-6 py-4">${doc.date}</td>
+                    <td class="px-6 py-4">${doc.size} MB</td>
+                    <td class="px-6 py-4 text-center space-x-2">
+                        <button title="View" class="view-btn p-1 text-blue-600 hover:text-blue-800"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg></button>
+                        <button title="Download" class="download-btn p-1 text-green-600 hover:text-green-800"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button>
+                        ${isAdmin ? `<button title="Delete" class="delete-btn p-1 text-red-600 hover:text-red-800"><svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>` : ''}
+                    </td>
+                </tr>`;
+            archiveTableBody.innerHTML += row;
+        });
+    };
+
+    const renderUserManagementTable = () => {
+        userManagementTableBody.innerHTML = '';
+        Object.entries(mockUsers).forEach(([username, user]) => {
+            if (username === currentUser.username) return;
+            const statusBadge = user.status === 'active' ? `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>` : `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>`;
+            const actionButtons = user.status === 'pending' ? `<button data-username="${username}" class="approve-user-btn btn-success text-xs px-2 py-1 rounded">Setujui</button><button data-username="${username}" class="reject-user-btn btn-danger text-xs px-2 py-1 rounded ml-1">Tolak</button>` : `<button data-username="${username}" class="delete-user-btn btn-danger text-xs px-2 py-1 rounded">Hapus</button>`;
+            userManagementTableBody.innerHTML += `<tr class="bg-white border-b hover:bg-gray-50"><td class="px-6 py-4">${user.name}</td><td class="px-6 py-4">${username}</td><td class="px-6 py-4">${user.role}</td><td class="px-6 py-4">${statusBadge}</td><td class="px-6 py-4 text-center">${actionButtons}</td></tr>`;
+        });
+    };
+    
+    const updateDashboard = () => {
+        document.getElementById('totalDocs').textContent = mockDocuments.length;
+        const totalSize = mockDocuments.reduce((acc, doc) => acc + doc.size, 0) / 1024;
+        document.getElementById('storageUsed').textContent = `${totalSize.toFixed(2)} GB`;
+        document.getElementById('pendingApprovals').textContent = Object.values(mockUsers).filter(u => u.status === 'pending').length;
+    };
+
+    const populateSettingsForms = () => {
+        document.getElementById('settingsFullName').value = currentUser.name;
+        document.getElementById('settingsUsername').value = currentUser.username;
+        passwordSettingsForm.reset();
+    };
+
+    const updateSortOrderOptions = () => {
+        const key = sortKeySelect.value;
+        sortOrderSelect.innerHTML = '';
+        let options;
+        if (key === 'name') {
+            options = { asc: 'A-Z', desc: 'Z-A' };
+        } else if (key === 'date') {
+            options = { desc: 'Terbaru', asc: 'Terlama' };
+        } else { // size
+            options = { desc: 'Besar ke Kecil', asc: 'Kecil ke Besar' };
+        }
+        for (const [value, text] of Object.entries(options)) {
+            sortOrderSelect.innerHTML += `<option value="${value}">${text}</option>`;
+        }
+    };
+
+    // --- EVENT LISTENERS ---
+    searchInput.addEventListener('input', displayArchives);
+    sortKeySelect.addEventListener('change', () => {
+        updateSortOrderOptions();
+        displayArchives();
+    });
+    sortOrderSelect.addEventListener('change', displayArchives);
+
+    submitUploadBtn.addEventListener('click', () => {
+        const fileInput = document.getElementById('docFile');
+        const file = fileInput.files[0];
+        if (!document.getElementById('docTitle').value || !file) {
+            showToast('Judul dokumen dan file wajib diisi.', false);
+            return;
+        }
+        const newDoc = {
+            id: nextDocId++,
+            name: document.getElementById('docTitle').value,
+            category: document.getElementById('docCategory').value,
+            date: new Date().toISOString().slice(0, 10),
+            size: parseFloat((file.size / 1024 / 1024).toFixed(2)),
+            path: `secure/path/to/new/${file.name}`,
+            description: document.getElementById('docDescription').value
+        };
+        mockDocuments.unshift(newDoc);
+        displayArchives();
+        updateDashboard();
+        uploadModal.classList.add('hidden');
+        showToast('Dokumen berhasil diunggah.');
+    });
+
+    archiveTableBody.addEventListener('click', (e) => {
+        const target = e.target;
+        const docId = parseInt(target.closest('tr').dataset.id);
+        const doc = mockDocuments.find(d => d.id === docId);
+        if (!doc) return;
+
+        if (target.closest('.view-btn')) {
+            const content = `<div class="grid grid-cols-3 gap-4 text-sm"><div class="col-span-1 text-gray-500">Nama File</div><div class="col-span-2 font-semibold">${doc.name}</div><div class="col-span-1 text-gray-500">Kategori</div><div class="col-span-2">${doc.category}</div><div class="col-span-1 text-gray-500">Tanggal Unggah</div><div class="col-span-2">${doc.date}</div><div class="col-span-1 text-gray-500">Ukuran</div><div class="col-span-2">${doc.size} MB</div><div class="col-span-1 text-gray-500">Deskripsi</div><div class="col-span-2">${doc.description || '-'}</div><div class="col-span-3 mt-4 border-t pt-4"><p class="text-center text-gray-500">Simulasi pratinjau dokumen.</p><div class="mt-2 p-4 border rounded-lg bg-gray-50 h-40 flex items-center justify-center"><svg class="w-16 h-16 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg></div></div></div>`;
+            document.getElementById('viewDocContent').innerHTML = content;
+            viewDocModal.classList.remove('hidden');
+        } else if (target.closest('.download-btn')) {
+            showToast(`Mengunduh file: ${doc.name}`);
+        } else if (target.closest('.delete-btn')) {
+            deleteConfirmModal.classList.remove('hidden');
+            confirmDeleteBtn.dataset.docId = docId;
+        }
+    });
+
+    confirmDeleteBtn.addEventListener('click', function() {
+        const docId = parseInt(this.dataset.docId);
+        mockDocuments = mockDocuments.filter(d => d.id !== docId);
+        displayArchives();
+        updateDashboard();
+        deleteConfirmModal.classList.add('hidden');
+        showToast('Dokumen berhasil dihapus.');
+    });
+
+    userManagementTableBody.addEventListener('click', (e) => {
+        const target = e.target;
+        const username = target.dataset.username;
+        if (!username) return;
+        if (target.classList.contains('approve-user-btn')) {
+            mockUsers[username].status = 'active';
+            showToast(`User ${username} disetujui.`);
+        } else if (target.classList.contains('reject-user-btn') || target.classList.contains('delete-user-btn')) {
+            delete mockUsers[username];
+            showToast(`User ${username} dihapus.`);
+        }
+        renderUserManagementTable();
+        updateDashboard();
+    });
+
+    profileSettingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newName = document.getElementById('settingsFullName').value;
+        currentUser.name = newName;
+        mockUsers[currentUser.username].name = newName;
+        document.getElementById('userName').textContent = newName;
+        showToast('Profil berhasil diperbarui.');
+    });
+
+    passwordSettingsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        if (currentPassword !== currentUser.password) {
+            showToast('Password saat ini salah.', false);
+            return;
+        }
+        currentUser.password = newPassword;
+        mockUsers[currentUser.username].password = newPassword;
+        passwordSettingsForm.reset();
+        showToast('Password berhasil diubah.');
+    });
+
+    // --- INITIALIZATION ---
+    const initApp = () => {
+        updateSortOrderOptions();
+        displayArchives();
+        updateDashboard();
+        document.querySelector('#sidebarNav a[href="#dashboard"]').click();
+    };
+});
+</script>
+</body>
+</html>
